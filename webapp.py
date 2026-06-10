@@ -1,12 +1,48 @@
 import streamlit as st
 import streamlit.components.v1 as components
 
-# Cấu hình trang Streamlit
+# 1. Chuyển cấu hình sang dạng "wide" để lấy không gian tối đa
 st.set_page_config(
     page_title="Trạm Tiếp Năng Lượng 🚀",
     page_icon="🚀",
-    layout="centered"
+    layout="wide",
+    initial_sidebar_state="collapsed"
 )
+
+# 2. Hack CSS của Streamlit để loại bỏ toàn bộ khoảng trắng, lề (padding) mặc định
+st.markdown("""
+    <style>
+        /* Ẩn header và menu mặc định của Streamlit */
+        #MainMenu {visibility: hidden;}
+        header {visibility: hidden;}
+        footer {visibility: hidden;}
+        
+        /* Triệt tiêu padding của khối block-container */
+        .block-container {
+            padding-top: 0rem !important;
+            padding-bottom: 0rem !important;
+            padding-left: 0rem !important;
+            padding-right: 0rem !important;
+            max-width: 100% !important;
+        }
+        
+        /* Đảm bảo element chứa iframe không bị giới hạn */
+        [data-testid="stVerticalBlock"] > div {
+            padding: 0px !important;
+        }
+        
+        /* Ép phần hiển thị iframe chiếm trọn 100% viewport */
+        iframe {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw !important;
+            height: 100vh !important;
+            border: none;
+            z-index: 999999;
+        }
+    </style>
+""", unsafe_allow_html=True)
 
 html_code = """
 <!DOCTYPE html>
@@ -17,15 +53,20 @@ html_code = """
     <title>Trạm Tiếp Năng Lượng 🚀</title>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
     <style>
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
         body {
             background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%);
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 95vh;
-            margin: 0;
-            overflow-x: hidden;
+            min-height: 100vh;
             position: relative;
         }
         .bubble {
@@ -285,5 +326,5 @@ html_code = """
 </html>
 """
 
-# Dùng lại hàm components.html thô để không bao giờ bị lỗi crash chuỗi nữa
-components.html(html_code, height=650, scrolling=True)
+# 3. Ép iframe nhận giá trị chiều rộng/chiều cao động theo cấu hình CSS hack bên trên
+components.html(html_code, height=0, scrolling=False)
